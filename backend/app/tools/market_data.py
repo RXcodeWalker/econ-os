@@ -4,6 +4,7 @@ from typing import List
 import yfinance as yf
 from duckduckgo_search import DDGS
 from app.orchestrator.state import Evidence
+from app.tracing import trace_tool_call
 
 logger = logging.getLogger(__name__)
 
@@ -101,5 +102,10 @@ async def fetch_market_data(queries: List[str], tickers: List[str] = None) -> Li
                 ))
         except Exception as e:
             logger.warning(f"Failed to fetch DDG data for {query}: {e}")
-            
+
+    await trace_tool_call(
+        "fetch_market_data",
+        input={"queries": queries, "tickers": tickers},
+        output={"evidence_count": len(results), "sources": [e.source for e in results]},
+    )
     return results

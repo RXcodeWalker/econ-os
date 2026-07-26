@@ -5,12 +5,13 @@ import logging
 from typing import List
 from app.config import settings
 from app.orchestrator.state import Evidence
+from app.tracing import trace_tool_call
 
 logger = logging.getLogger(__name__)
 
 async def fetch_fred_data(series_ids: List[str]) -> List[Evidence]:
     results = []
-    
+
     # If no real API key, return MOCK data that conforms to Evidence
     if not settings.FRED_API_KEY or settings.FRED_API_KEY == "mock":
         for sid in series_ids:
@@ -24,6 +25,11 @@ async def fetch_fred_data(series_ids: List[str]) -> List[Evidence]:
                 relevance_explanation="Mock data used as API key was not provided.",
                 raw_data={"type": "chart", "series_id": sid, "data": [{"date": "2026-07-01", "value": float(val)}]}
             ))
+        await trace_tool_call(
+            "fetch_fred_data",
+            input={"series_ids": series_ids},
+            output={"evidence_count": len(results)},
+        )
         return results
 
     # Real implementation with timeouts and retries
@@ -70,5 +76,10 @@ async def fetch_fred_data(series_ids: List[str]) -> List[Evidence]:
                     confidence_score=0.0,
                     relevance_explanation="Failed to fetch data."
                 ))
-                
+
+    await trace_tool_call(
+        "fetch_fred_data",
+        input={"series_ids": series_ids},
+        output={"evidence_count": len(results), "sources": [e.source for e in results]},
+    )
     return results

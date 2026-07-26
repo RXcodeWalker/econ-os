@@ -4,6 +4,9 @@ from contextlib import asynccontextmanager
 from app.config import settings
 from app.api.research import router as research_router
 from app.db.database import init_db
+from app.tracing import init_agenthog
+
+init_agenthog()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

@@ -8,9 +8,13 @@ class Settings(BaseSettings):
     
     NVIDIA_API_KEY: str = ""
     FRED_API_KEY: str = ""
-    
+
+    AGENTOS_API_KEY: str = ""
+    AGENTOS_WORKSPACE_ID: str = ""
+    AGENTOS_ENDPOINT: str = "https://api.theagentos.space"
+
     DATABASE_URL: str = "sqlite+aiosqlite:///./econos.db"
-    
+
     class Config:
         env_file = ".env"
         env_file_encoding = 'utf-8'

@@ -3,6 +3,7 @@ import logging
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from app.db.models import Base, ResearchSession
 from app.orchestrator.runner import run_research_pipeline
+from app.tracing import init_agenthog
 import uuid
 
 logging.basicConfig(level=logging.INFO)
@@ -16,6 +17,7 @@ BENCHMARK_QUESTIONS = [
 ]
 
 async def run_evaluation():
+    init_agenthog()
     engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

@@ -10,3 +10,4 @@ python-dotenv==1.0.1
 yfinance
 duckduckgo-search
 pandas
+agenthog[openai]>=0.3.0

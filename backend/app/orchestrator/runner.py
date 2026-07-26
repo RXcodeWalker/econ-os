@@ -1,5 +1,6 @@
 import asyncio
 import json
+from contextlib import contextmanager
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import ResearchSession
 from app.api.stream_manager import stream_manager
@@ -10,9 +11,27 @@ from app.agents.analysis import run_analysis_agent
 from app.agents.report_verifier import run_report_agent
 from app.orchestrator.state import EconOSState
 
+
+@contextmanager
+def _traced_run(session_id: str):
+    """Wrap the pipeline in an AgentHog task_run, no-op if tracing is unavailable."""
+    try:
+        import agenthog
+
+        with agenthog.start_task_run(session_id=session_id, task_run_id=session_id):
+            yield
+    except Exception:
+        yield
+
+
 async def run_research_pipeline(session_id: str, query: str, db: AsyncSession):
+    with _traced_run(session_id):
+        await _run_research_pipeline(session_id, query, db)
+
+
+async def _run_research_pipeline(session_id: str, query: str, db: AsyncSession):
     state = EconOSState(session_id=session_id, query=query)
-    
+
     try:
         await stream_manager.publish(session_id, {"type": "status", "node": "planner", "state": "RUNNING"})
         

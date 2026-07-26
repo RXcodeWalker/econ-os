@@ -8,6 +8,9 @@ services:
     environment:
       - NVIDIA_API_KEY=${NVIDIA_API_KEY}
       - FRED_API_KEY=${FRED_API_KEY}
+      - AGENTOS_API_KEY=${AGENTOS_API_KEY}
+      - AGENTOS_WORKSPACE_ID=${AGENTOS_WORKSPACE_ID}
+      - AGENTOS_ENDPOINT=${AGENTOS_ENDPOINT}
     volumes:
       - ./backend:/app
 
