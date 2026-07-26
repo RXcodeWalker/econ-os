@@ -1,6 +1,6 @@
 import React from 'react';
 import { EventData } from '../hooks/useResearchStream';
-import { Activity, Database, TrendingUp, FileText, CheckCircle } from 'lucide-react';
+import { Activity, Database, TrendingUp, FileText, CheckCircle, Loader2 } from 'lucide-react';
 
 interface Props {
   activeNode: string | null;
@@ -41,17 +41,18 @@ export function ExecutionGraph({ activeNode, events }: Props) {
           
           {NODES.map((node, i) => {
             const status = getStatus(node.id);
-            const Icon = status === 'complete' ? CheckCircle : node.icon;
+            const Icon = status === 'complete' ? CheckCircle : 
+                         status === 'running' ? Loader2 : node.icon;
             
             return (
               <div key={node.id} className="relative z-10 flex flex-col items-center gap-3 w-32">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors duration-300
-                  ${status === 'complete' ? 'bg-green-100 text-green-600' : 
-                    status === 'running' ? 'bg-blue-100 text-blue-600 animate-pulse ring-4 ring-blue-50' : 
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300
+                  ${status === 'complete' ? 'bg-green-100 text-green-600 shadow-md scale-105' : 
+                    status === 'running' ? 'bg-blue-100 text-blue-600 ring-4 ring-blue-50 shadow-lg scale-110' : 
                     'bg-gray-100 text-gray-400'}`}>
-                  <Icon size={24} />
+                  <Icon size={24} className={status === 'running' ? 'animate-spin' : ''} />
                 </div>
-                <span className={`text-sm font-medium text-center
+                <span className={`text-sm font-medium text-center transition-colors
                   ${status === 'running' ? 'text-blue-700' : 'text-gray-600'}`}>
                   {node.label}
                 </span>

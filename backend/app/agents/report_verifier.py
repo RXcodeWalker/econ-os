@@ -1,23 +1,20 @@
 import json
-from openai import AsyncOpenAI
+from typing import List, Dict, Tuple
+from pydantic import BaseModel, Field
 from app.config import settings
 from app.orchestrator.state import IntegratedAnalysis, MacroPoint, MarketPoint
-from typing import List, Dict, Tuple
-from pydantic import BaseModel
-
-client = AsyncOpenAI(
-    api_key=settings.NVIDIA_API_KEY,
-    base_url="https://integrate.api.nvidia.com/v1"
-)
+from app.llm import generate_structured_response
 
 REPORT_PROMPT = """You are the Report & Verification Agent for EconOS.
 Your job is to generate a final markdown report that is professional, 
 well-structured, and cites evidence using numerical footnotes (e.g. [1]).
+First, explain your thought process in the 'thought_process' field.
 You must strictly base your numbers on the provided evidence. 
 Also, return a list of citations used.
 """
 
 class FinalReportOutput(BaseModel):
+    thought_process: str = Field(description="Step-by-step reasoning for the report structure")
     markdown_report: str
     citations: List[str]
 
@@ -33,16 +30,12 @@ async def run_report_agent(
     
     content = f"Query: {query}\n\nSynthesis:\n{analysis.synthesis}\n\nRisks:\n{analysis.downside_risks}\n\nEvidence:\n{evidence_text}"
     
-    response = await client.beta.chat.completions.parse(
-        model="meta/llama3-8b-instruct",
-        messages=[
-            {"role": "system", "content": REPORT_PROMPT},
-            {"role": "user", "content": content}
-        ],
-        response_format=FinalReportOutput,
+    parsed = await generate_structured_response(
+        system_prompt=REPORT_PROMPT,
+        user_content=content,
+        response_model=FinalReportOutput,
         temperature=0.2
     )
     
-    parsed = response.choices[0].message.parsed
     formatted_citations = [{"id": str(i+1), "text": cit} for i, cit in enumerate(parsed.citations)]
     return parsed.markdown_report, formatted_citations

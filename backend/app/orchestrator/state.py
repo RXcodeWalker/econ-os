@@ -14,6 +14,7 @@ class MarketPoint(BaseModel):
     url: Optional[str] = None
 
 class ResearchPlan(BaseModel):
+    thought_process: str = Field(description="Step-by-step reasoning for the plan")
     focus_areas: List[str]
     target_countries: List[str]
     target_tickers: List[str]
@@ -21,6 +22,7 @@ class ResearchPlan(BaseModel):
     news_queries: List[str] = []
 
 class IntegratedAnalysis(BaseModel):
+    thought_process: str = Field(description="Step-by-step reasoning integrating the data")
     macro_summary: str
     market_summary: str
     downside_risks: List[str]

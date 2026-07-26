@@ -1,5 +1,7 @@
 import React from 'react';
 import { BookOpen } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface Props {
   markdown: string;
@@ -7,32 +9,16 @@ interface Props {
 }
 
 export function ReportView({ markdown, citations }: Props) {
-  // Simple markdown renderer for MVP (in production use react-markdown)
-  const renderHTML = (md: string) => {
-    let html = md
-      .replace(/^### (.*$)/gim, '<h3 class="text-xl font-semibold mt-6 mb-3 text-gray-800">$1</h3>')
-      .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold mt-8 mb-4 text-gray-900 border-b pb-2">$1</h2>')
-      .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-extrabold mt-4 mb-6 text-blue-900">$1</h1>')
-      .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
-      .replace(/\*(.*)\*/gim, '<em>$1</em>')
-      .replace(/\[(\d+)\]/g, '<sup class="text-blue-600 font-bold ml-1 cursor-pointer">[$1]</sup>')
-      .replace(/\n/gim, '<br />');
-      
-    // Replace bullet points
-    html = html.replace(/^\- (.*$)/gim, '<li class="ml-4 list-disc mb-1">$1</li>');
-    
-    return { __html: html };
-  };
-
   return (
     <div className="w-full max-w-6xl mx-auto mt-8 flex flex-col md:flex-row gap-6">
       
       {/* Report Content */}
       <div className="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12">
-        <div 
-          className="prose prose-lg max-w-none prose-headings:text-gray-900 prose-a:text-blue-600"
-          dangerouslySetInnerHTML={renderHTML(markdown)}
-        />
+        <div className="prose prose-lg max-w-none prose-headings:text-gray-900 prose-a:text-blue-600">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            {markdown}
+          </ReactMarkdown>
+        </div>
       </div>
 
       {/* Citations Drawer */}
