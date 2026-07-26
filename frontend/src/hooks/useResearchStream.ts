@@ -7,6 +7,7 @@ export interface EventData {
   message?: string;
   report_markdown?: string;
   citations?: any[];
+  evidence?: any[];
 }
 
 export function useResearchStream() {
@@ -15,6 +16,7 @@ export function useResearchStream() {
   const [activeNode, setActiveNode] = useState<string | null>(null);
   const [report, setReport] = useState<string | null>(null);
   const [citations, setCitations] = useState<any[]>([]);
+  const [evidence, setEvidence] = useState<any[]>([]);
   const [status, setStatus] = useState<'idle' | 'running' | 'complete' | 'error'>('idle');
 
   const startResearch = useCallback(async (query: string) => {
@@ -22,6 +24,7 @@ export function useResearchStream() {
       setStatus('running');
       setEvents([]);
       setReport(null);
+      setEvidence([]);
       
       const res = await fetch('http://localhost:8000/api/v1/research/submit', {
         method: 'POST',
@@ -51,6 +54,7 @@ export function useResearchStream() {
       } else if (data.type === 'complete') {
         setReport(data.report_markdown || null);
         setCitations(data.citations || []);
+        setEvidence(data.evidence || []);
         setStatus('complete');
         source.close();
       } else if (data.type === 'error') {
@@ -67,5 +71,5 @@ export function useResearchStream() {
     return () => source.close();
   }, [sessionId]);
 
-  return { startResearch, events, activeNode, report, citations, status };
+  return { startResearch, events, activeNode, report, citations, evidence, status };
 }

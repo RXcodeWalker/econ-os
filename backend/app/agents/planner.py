@@ -7,11 +7,12 @@ PLANNER_PROMPT = """You are the Planner Agent for EconOS.
 Given a user's economic or financial query, decompose it into a Research Plan.
 First, explain your thought process in the 'thought_process' field.
 Then identify:
-- focus_areas: e.g. macroeconomics, semiconductors, monetary policy
-- target_countries: e.g. US, India, Eurozone
-- target_tickers: e.g. NVDA, AAPL, None if not applicable
-- fred_series_to_check: e.g. ["CPIAUCSL", "FEDFUNDS", "GDP"] (Guess the FRED series IDs)
-- news_queries: e.g. ["NVIDIA earnings impact", "US inflation trends"]
+- intent_category: "MACRO_ONLY", "MARKET_ONLY", or "INTEGRATED"
+- required_agents: List which agents to run based on intent. "ECONOMIC" for macro, "MARKET" for market, or both.
+- macro_indicators: e.g. ["CPIAUCSL", "FEDFUNDS", "GDP"] (Guess the FRED series IDs, if ECONOMIC agent is needed)
+- market_queries: e.g. ["NVIDIA earnings impact", "US inflation trends"] (if MARKET agent is needed)
+- target_tickers: e.g. ["NVDA", "AAPL"] (if specific companies are mentioned and MARKET agent is needed)
+- timeframe: e.g. "Last 5 years", "Current quarter"
 """
 
 async def run_planner(query: str) -> ResearchPlan:

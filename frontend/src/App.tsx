@@ -6,7 +6,7 @@ import { useResearchStream } from './hooks/useResearchStream';
 import { LineChart, Globe } from 'lucide-react';
 
 function App() {
-  const { startResearch, events, activeNode, report, citations, status } = useResearchStream();
+  const { startResearch, events, activeNode, report, citations, evidence, status } = useResearchStream();
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-blue-100 pb-20">
@@ -49,7 +49,7 @@ function App() {
         )}
 
         {status === 'complete' && report && (
-          <ReportView markdown={report} citations={citations} />
+          <ReportView markdown={report} citations={citations} evidence={evidence} />
         )}
       </main>
     </div>

@@ -7,3 +7,6 @@ aiosqlite==0.20.0
 sqlalchemy==2.0.29
 httpx==0.27.0
 python-dotenv==1.0.1
+yfinance
+duckduckgo-search
+pandas
