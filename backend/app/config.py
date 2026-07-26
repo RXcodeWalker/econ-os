@@ -1,0 +1,18 @@
+import os
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    PROJECT_NAME: str = "EconOS MVP"
+    VERSION: str = "1.0.0"
+    API_V1_STR: str = "/api/v1"
+    
+    NVIDIA_API_KEY: str = ""
+    FRED_API_KEY: str = ""
+    
+    DATABASE_URL: str = "sqlite+aiosqlite:///./econos.db"
+    
+    class Config:
+        env_file = ".env"
+        env_file_encoding = 'utf-8'
+
+settings = Settings()
