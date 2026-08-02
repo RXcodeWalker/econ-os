@@ -19,7 +19,7 @@ async def generate_structured_response(
     system_prompt: str,
     user_content: str,
     response_model: Type[T],
-    model: str = "meta/llama3-8b-instruct",
+    model: str | None = None,
     temperature: float = 0.1,
     max_retries: int = 3
 ) -> T:
@@ -27,6 +27,8 @@ async def generate_structured_response(
     Generate a structured response from the NVIDIA LLM with retry logic.
     Handles JSON parsing errors and Pydantic validation errors.
     """
+    if model is None:
+        model = settings.NVIDIA_MODEL
     for attempt in range(max_retries):
         try:
             response = await client.beta.chat.completions.parse(

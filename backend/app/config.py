@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     
     NVIDIA_API_KEY: str = ""
+    NVIDIA_MODEL: str = "meta/llama-3.1-8b-instruct"
     FRED_API_KEY: str = ""
 
     AGENTOS_API_KEY: str = ""
