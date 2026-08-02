@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     AGENTOS_WORKSPACE_ID: str = ""
     AGENTOS_ENDPOINT: str = "https://api.theagentos.space"
 
+    MEMORY_ENABLED: bool = False
+
     DATABASE_URL: str = "sqlite+aiosqlite:///./econos.db"
 
     class Config:

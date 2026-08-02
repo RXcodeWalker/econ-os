@@ -61,5 +61,8 @@ async def get_report(session_id: str, db: AsyncSession = Depends(get_db)):
         "report": session.final_report,
         "citations": json.loads(session.citations) if session.citations else [],
         "macro_evidence": json.loads(session.macro_evidence) if session.macro_evidence else [],
-        "market_evidence": json.loads(session.market_evidence) if session.market_evidence else []
+        "market_evidence": json.loads(session.market_evidence) if session.market_evidence else [],
+        "plan": json.loads(session.plan_json) if getattr(session, "plan_json", None) else None,
+        "analysis": json.loads(session.analysis_json) if getattr(session, "analysis_json", None) else None,
+        "critique": json.loads(session.critique_json) if getattr(session, "critique_json", None) else None,
     }

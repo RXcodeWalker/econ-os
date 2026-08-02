@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { ExecutionGraph } from './components/ExecutionGraph';
 import { ReportView } from './components/ReportView';
@@ -7,6 +7,12 @@ import { LineChart, Globe } from 'lucide-react';
 
 function App() {
   const { startResearch, events, activeNode, report, citations, evidence, status } = useResearchStream();
+
+  // #region agent log
+  useEffect(() => {
+    fetch('http://127.0.0.1:7929/ingest/6079421c-a4c7-442a-8132-be23c2a18957',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'9dfa39'},body:JSON.stringify({sessionId:'9dfa39',runId:'post-fix',hypothesisId:'B',location:'App.tsx:mount',message:'app_mounted_after_eventdata_type_import',data:{port:window.location.port,href:window.location.href},timestamp:Date.now()})}).catch(()=>{});
+  }, []);
+  // #endregion
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-blue-100 pb-20">
@@ -30,7 +36,7 @@ function App() {
             Economic Intelligence, Synthesized.
           </h1>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Our multi-agent system fetches live macro indicators, reads market news, and synthesizes evidence-backed reports in seconds.
+            Planner, domain interpreters, analyst, and critic collaborate over cited evidence — retrieval stays separate from reasoning.
           </p>
         </div>
 

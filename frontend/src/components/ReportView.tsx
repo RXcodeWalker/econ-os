@@ -67,11 +67,69 @@ export function ReportView({ markdown, citations, evidence = [] }: Props) {
 
         {/* Report Content */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12 overflow-x-auto">
-          <div className="prose prose-lg max-w-none prose-headings:text-gray-900 prose-a:text-blue-600">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+          <article className="report-body max-w-3xl">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                h1: ({ children }) => (
+                  <h2 className="text-xl font-bold text-slate-900 tracking-tight mt-10 mb-3 pb-2 border-b border-slate-200 first:mt-0">
+                    {children}
+                  </h2>
+                ),
+                h2: ({ children }) => (
+                  <h3 className="text-xl font-bold text-slate-900 tracking-tight mt-10 mb-3 pb-2 border-b border-slate-200 first:mt-0">
+                    {children}
+                  </h3>
+                ),
+                h3: ({ children }) => (
+                  <h4 className="text-base font-semibold text-slate-800 mt-6 mb-2">
+                    {children}
+                  </h4>
+                ),
+                p: ({ children }) => (
+                  <p className="text-[15px] leading-7 text-slate-600 mb-4">
+                    {children}
+                  </p>
+                ),
+                ul: ({ children }) => (
+                  <ul className="my-4 space-y-2.5 list-disc pl-5 marker:text-blue-500">
+                    {children}
+                  </ul>
+                ),
+                ol: ({ children }) => (
+                  <ol className="my-4 space-y-2.5 list-decimal pl-5 marker:text-slate-400">
+                    {children}
+                  </ol>
+                ),
+                li: ({ children }) => (
+                  <li className="text-[15px] leading-7 text-slate-600 pl-1">
+                    {children}
+                  </li>
+                ),
+                strong: ({ children }) => (
+                  <strong className="font-semibold text-slate-800">{children}</strong>
+                ),
+                a: ({ href, children }) => (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-blue-600 hover:text-blue-700 underline underline-offset-2"
+                  >
+                    {children}
+                  </a>
+                ),
+                hr: () => <hr className="my-8 border-slate-200" />,
+                blockquote: ({ children }) => (
+                  <blockquote className="border-l-4 border-blue-200 bg-slate-50 pl-4 py-2 my-4 text-slate-600 italic rounded-r-lg">
+                    {children}
+                  </blockquote>
+                ),
+              }}
+            >
               {markdown}
             </ReactMarkdown>
-          </div>
+          </article>
         </div>
       </div>
 

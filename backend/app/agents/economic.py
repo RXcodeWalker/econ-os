@@ -1,12 +1,4 @@
-from typing import List
-from app.orchestrator.state import ResearchPlan, Evidence
-from app.tools.fred import fetch_fred_data
+"""Deprecated — use acquisition runtime + interpreters."""
 
-async def run_economic_agent(plan: ResearchPlan) -> List[Evidence]:
-    """
-    Economic Research Agent fetches macro indicators from FRED.
-    """
-    if not plan.macro_indicators:
-        return []
-    
-    return await fetch_fred_data(plan.macro_indicators)
+async def run_economic_agent(plan):
+    raise RuntimeError("run_economic_agent removed; use app.acquisition.runtime.run_acquisition")

@@ -1,6 +1,6 @@
 import React from 'react';
-import { EventData } from '../hooks/useResearchStream';
-import { Activity, Database, TrendingUp, FileText, CheckCircle, Loader2 } from 'lucide-react';
+import type { EventData } from '../hooks/useResearchStream';
+import { Activity, Database, TrendingUp, FileText, CheckCircle, Loader2, Search, Scale, GitBranch } from 'lucide-react';
 
 interface Props {
   activeNode: string | null;
@@ -8,52 +8,68 @@ interface Props {
 }
 
 const NODES = [
-  { id: 'planner', label: 'Query Planner', icon: Activity },
-  { id: 'research', label: 'Data Collection (Parallel)', icon: Database },
-  { id: 'analysis', label: 'Synthesis & Risk Analysis', icon: TrendingUp },
-  { id: 'report', label: 'Verification & Report', icon: FileText }
+  { id: 'planner', label: 'Planner', icon: Activity },
+  { id: 'acquisition', label: 'Acquisition', icon: Database },
+  { id: 'interpreters', label: 'Interpreters', icon: Search },
+  { id: 'sufficiency_gate', label: 'Sufficiency', icon: GitBranch },
+  { id: 'analyst', label: 'Analyst', icon: TrendingUp },
+  { id: 'critic', label: 'Critic', icon: Scale },
+  { id: 'report', label: 'Report', icon: FileText },
 ];
 
 export function ExecutionGraph({ activeNode, events }: Props) {
   const getStatus = (nodeId: string) => {
-    const passed = events.some(e => e.type === 'status' && e.node === nodeId && e.state === 'COMPLETED') ||
-                   NODES.findIndex(n => n.id === activeNode) > NODES.findIndex(n => n.id === nodeId);
-    if (passed) return 'complete';
+    const completed = events.some(
+      (e) => e.type === 'status' && e.node === nodeId && e.state === 'COMPLETED'
+    );
+    if (completed) return 'complete';
     if (activeNode === nodeId) return 'running';
+    // planner_gap is a side path — treat under sufficiency visually when active
+    if (nodeId === 'planner' && activeNode === 'planner_gap') return 'running';
+    const idx = NODES.findIndex((n) => n.id === nodeId);
+    const activeIdx = NODES.findIndex((n) => n.id === activeNode);
+    if (activeIdx > idx && idx >= 0) return 'complete';
     return 'pending';
   };
 
-  const logs = events.filter(e => e.type === 'log').map(e => e.message);
+  const logs = events.filter((e) => e.type === 'log').map((e) => e.message);
 
   return (
-    <div className="w-full max-w-4xl mx-auto mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="w-full max-w-5xl mx-auto mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="p-6 border-b border-gray-100 bg-gray-50/50">
         <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
           <Activity size={20} className="text-blue-500" />
-          Agent Pipeline Execution
+          Multi-Agent Execution
         </h3>
       </div>
-      
+
       <div className="p-8">
-        <div className="flex justify-between items-start relative">
-          {/* Connecting Line */}
-          <div className="absolute top-6 left-12 right-12 h-0.5 bg-gray-200 z-0"></div>
-          
-          {NODES.map((node, i) => {
+        <div className="flex justify-between items-start relative gap-1">
+          <div className="absolute top-6 left-8 right-8 h-0.5 bg-gray-200 z-0"></div>
+
+          {NODES.map((node) => {
             const status = getStatus(node.id);
-            const Icon = status === 'complete' ? CheckCircle : 
-                         status === 'running' ? Loader2 : node.icon;
-            
+            const Icon =
+              status === 'complete' ? CheckCircle : status === 'running' ? Loader2 : node.icon;
+
             return (
-              <div key={node.id} className="relative z-10 flex flex-col items-center gap-3 w-32">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300
-                  ${status === 'complete' ? 'bg-green-100 text-green-600 shadow-md scale-105' : 
-                    status === 'running' ? 'bg-blue-100 text-blue-600 ring-4 ring-blue-50 shadow-lg scale-110' : 
-                    'bg-gray-100 text-gray-400'}`}>
-                  <Icon size={24} className={status === 'running' ? 'animate-spin' : ''} />
+              <div key={node.id} className="relative z-10 flex flex-col items-center gap-2 w-24">
+                <div
+                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300
+                  ${
+                    status === 'complete'
+                      ? 'bg-green-100 text-green-600 shadow-md scale-105'
+                      : status === 'running'
+                        ? 'bg-blue-100 text-blue-600 ring-4 ring-blue-50 shadow-lg scale-110'
+                        : 'bg-gray-100 text-gray-400'
+                  }`}
+                >
+                  <Icon size={20} className={status === 'running' ? 'animate-spin' : ''} />
                 </div>
-                <span className={`text-sm font-medium text-center transition-colors
-                  ${status === 'running' ? 'text-blue-700' : 'text-gray-600'}`}>
+                <span
+                  className={`text-xs font-medium text-center transition-colors
+                  ${status === 'running' ? 'text-blue-700' : 'text-gray-600'}`}
+                >
                   {node.label}
                 </span>
               </div>
