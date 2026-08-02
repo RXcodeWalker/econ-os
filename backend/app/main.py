@@ -10,9 +10,13 @@ init_agenthog()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize DB
     await init_db()
     yield
+    try:
+        import agenthog
+        agenthog.shutdown()
+    except Exception:
+        pass
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

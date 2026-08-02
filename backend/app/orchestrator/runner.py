@@ -2,6 +2,7 @@ import asyncio
 import json
 from contextlib import contextmanager
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.db.database import AsyncSessionLocal
 from app.db.models import ResearchSession
 from app.api.stream_manager import stream_manager
 from app.agents.planner import run_planner
@@ -24,9 +25,22 @@ def _traced_run(session_id: str):
         yield
 
 
-async def run_research_pipeline(session_id: str, query: str, db: AsyncSession):
+@contextmanager
+def _stage_span(name: str):
+    """Nest a named stage span under the active task_run; no-op if unavailable."""
+    try:
+        import agenthog
+
+        with agenthog.start_span(name=name, kind="internal"):
+            yield
+    except Exception:
+        yield
+
+
+async def run_research_pipeline(session_id: str, query: str):
     with _traced_run(session_id):
-        await _run_research_pipeline(session_id, query, db)
+        async with AsyncSessionLocal() as db:
+            await _run_research_pipeline(session_id, query, db)
 
 
 async def _run_research_pipeline(session_id: str, query: str, db: AsyncSession):
@@ -36,7 +50,8 @@ async def _run_research_pipeline(session_id: str, query: str, db: AsyncSession):
         await stream_manager.publish(session_id, {"type": "status", "node": "planner", "state": "RUNNING"})
         
         # 1. Planner
-        plan = await run_planner(query)
+        with _stage_span("planner"):
+            plan = await run_planner(query)
         state.plan = plan
         
         plan.macro_indicators = list(dict.fromkeys(plan.macro_indicators))
@@ -47,20 +62,22 @@ async def _run_research_pipeline(session_id: str, query: str, db: AsyncSession):
         await stream_manager.publish(session_id, {"type": "status", "node": "research", "state": "RUNNING"})
 
         # 2. Dynamic Research
-        tasks = []
-        if "ECONOMIC" in plan.required_agents:
-            tasks.append(run_economic_agent(plan))
-        else:
-            async def dummy_macro(): return []
-            tasks.append(dummy_macro())
-            
-        if "MARKET" in plan.required_agents:
-            tasks.append(run_market_agent(plan))
-        else:
-            async def dummy_market(): return []
-            tasks.append(dummy_market())
-            
-        macro_ev, market_ev = await asyncio.gather(*tasks)
+        with _stage_span("research"):
+            tasks = []
+            if "ECONOMIC" in plan.required_agents:
+                tasks.append(run_economic_agent(plan))
+            else:
+                async def dummy_macro(): return []
+                tasks.append(dummy_macro())
+                
+            if "MARKET" in plan.required_agents:
+                tasks.append(run_market_agent(plan))
+            else:
+                async def dummy_market(): return []
+                tasks.append(dummy_market())
+                
+            macro_ev, market_ev = await asyncio.gather(*tasks)
+
         state.evidence = macro_ev + market_ev
         
         # Sort evidence by confidence
@@ -70,13 +87,15 @@ async def _run_research_pipeline(session_id: str, query: str, db: AsyncSession):
         await stream_manager.publish(session_id, {"type": "status", "node": "analysis", "state": "RUNNING"})
 
         # 3. Analysis
-        analysis = await run_analysis_agent(query, state.evidence)
+        with _stage_span("analysis"):
+            analysis = await run_analysis_agent(query, state.evidence)
         state.analysis = analysis
         await stream_manager.publish(session_id, {"type": "log", "message": "Completed structured analysis"})
         await stream_manager.publish(session_id, {"type": "status", "node": "report", "state": "RUNNING"})
 
         # 4. Report Gen
-        report_obj = await run_report_agent(query, analysis, state.evidence)
+        with _stage_span("report"):
+            report_obj = await run_report_agent(query, analysis, state.evidence)
         state.final_report = report_obj.markdown_content
         state.citations = report_obj.citations
         state.status = "COMPLETED"
@@ -85,8 +104,8 @@ async def _run_research_pipeline(session_id: str, query: str, db: AsyncSession):
         session = await db.get(ResearchSession, session_id)
         if session:
             session.status = state.status
-            # We save the evidence as a single list now
-            session.macro_evidence = json.dumps([e.model_dump() for e in state.evidence])
+            session.macro_evidence = json.dumps([e.model_dump() for e in macro_ev])
+            session.market_evidence = json.dumps([e.model_dump() for e in market_ev])
             session.final_report = state.final_report
             session.citations = json.dumps(state.citations)
             await db.commit()
@@ -95,7 +114,7 @@ async def _run_research_pipeline(session_id: str, query: str, db: AsyncSession):
             "type": "complete", 
             "report_markdown": state.final_report,
             "citations": state.citations,
-            "evidence": [e.model_dump() for e in state.evidence] # Push evidence to frontend
+            "evidence": [e.model_dump() for e in state.evidence]
         })
 
     except Exception as e:

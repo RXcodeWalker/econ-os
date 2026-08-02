@@ -1,10 +1,8 @@
 import uuid
-import asyncio
 import json
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
@@ -36,8 +34,8 @@ async def submit_research(req: SubmitRequest, background_tasks: BackgroundTasks,
     
     stream_manager.init_session(session_id)
     
-    # Run research pipeline in background
-    background_tasks.add_task(run_research_pipeline, session_id, req.query, db)
+    # Pipeline opens its own DB session — do not pass the request-scoped one
+    background_tasks.add_task(run_research_pipeline, session_id, req.query)
     
     return SubmitResponse(session_id=session_id, status="PENDING")
 
