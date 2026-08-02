@@ -1,9 +1,8 @@
-from typing import List, Dict
-from app.config import settings
+from typing import List
 from app.orchestrator.state import AnalysisResult, Evidence, FinalReport
 from app.llm import generate_structured_response
 
-REPORT_PROMPT = """You are the Report & Verification Agent for EconOS.
+REPORT_PROMPT = """You are the Report Agent for EconOS.
 Your sole job is to format the structured AnalysisResult into a professional, well-structured Markdown report.
 You DO NOT generate new analysis. You simply map the structured conclusions into a readable format.
 

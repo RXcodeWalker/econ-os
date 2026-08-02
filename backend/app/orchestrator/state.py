@@ -55,4 +55,3 @@ class EconOSState(BaseModel):
     
     # Audit & Error Logs
     logs: List[str] = []
-    verification_passed: bool = True
