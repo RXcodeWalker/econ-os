@@ -46,9 +46,13 @@ def traced_run(session_id: str) -> Iterator[None]:
     try:
         import agenthog
 
-        with agenthog.start_task_run(session_id=session_id, task_run_id=session_id):
-            yield
+        cm = agenthog.start_task_run(session_id=session_id, task_run_id=session_id)
     except Exception:
+        cm = None
+    if cm is None:
+        yield
+        return
+    with cm:
         yield
 
 
@@ -57,9 +61,13 @@ def stage_span(name: str) -> Iterator[None]:
     try:
         import agenthog
 
-        with agenthog.start_span(name=name, kind="internal"):
-            yield
+        cm = agenthog.start_span(name=name, kind="internal")
     except Exception:
+        cm = None
+    if cm is None:
+        yield
+        return
+    with cm:
         yield
 
 

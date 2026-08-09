@@ -10,7 +10,11 @@ logger = logging.getLogger(__name__)
 # Initialize centralized NVIDIA API client
 client = AsyncOpenAI(
     api_key=settings.NVIDIA_API_KEY,
-    base_url="https://integrate.api.nvidia.com/v1"
+    base_url="https://integrate.api.nvidia.com/v1",
+    # NVIDIA Integrate occasionally accepts a request and never responds; without this
+    # the SDK's 600s default stalls the whole pipeline behind one call.
+    timeout=60.0,
+    max_retries=0,
 )
 
 T = TypeVar("T", bound=BaseModel)
