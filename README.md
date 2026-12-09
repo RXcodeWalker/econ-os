@@ -2,6 +2,8 @@
 
 Evidence-staged multi-agent economic research: Planner → Acquisition → Interpreters → Gate → Analyst → Critic → Report.
 
+Internship project at AgentOS (San Francisco, virtual, August 2026). Case study: [beyondthebasics.me/projects/econ-os](https://beyondthebasics.me/projects/econ-os).
+
 ## Requirements
 
 - Python 3.11+
